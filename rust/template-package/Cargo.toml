@@ -1,0 +1,31 @@
+[package]
+name = "template-package"
+description = "template-package: Bluchain Rust library"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "UNLICENSED"
+repository = "https://github.com/adeojoemmanuel/bluc-template-scaffold"
+# Not published to a registry: other crates depend on a git tag (see README).
+publish = false
+
+[lib]
+name = "template_package"
+path = "src/lib.rs"
+
+[features]
+default = ["retry"]
+# Async retry with backoff. Needs a Tokio runtime; turn it off for the
+# envelope types alone: `default-features = false`.
+retry = ["dep:tokio"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.43", features = ["time"], optional = true }
+
+[dev-dependencies]
+serde_json = "1.0"
+tokio = { version = "1.43", features = ["macros", "rt", "time", "test-util"] }
+
+[package.metadata.docs.rs]
+all-features = true

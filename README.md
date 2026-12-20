@@ -5,6 +5,7 @@ Starting points for new Bluchain projects. Each template is a standalone project
 | Template | Use it for | Stack |
 |---|---|---|
 | [rust/template-service](rust/template-service/) | A backend service in Rust | Axum, SQLx (Postgres), Kafka, Prometheus, OpenAPI |
+| [rust/template-package](rust/template-package/) | A shared Rust library crate, used as a git dependency | serde, Tokio (optional) |
 | [nodejs/template-service](nodejs/template-service/) | A backend service in Node.js | NestJS 12, Prisma 7 (Postgres), kafkajs, Prometheus, Swagger |
 | [nodejs/template-package](nodejs/template-package/) | A shared TypeScript library published to npm | tsup (ESM and CommonJS), Vitest |
 
@@ -23,8 +24,10 @@ Each template's README covers how to run, test and change it.
 ## Starting a new project
 
 1. Copy the template folder to its new home, for example `cp -r nodejs/template-service ../my-service`.
-2. Rename `template-service` (or `template_service`, `TEMPLATE_SERVICE_`, `@bluchain/template-package`) everywhere in the copy.
+2. Rename `template-service` (or `template_service`, `TEMPLATE_SERVICE_`, `template-package`, `template_package`, `@bluchain/template-package`) everywhere in the copy.
 3. Replace the `items` example (or the package's helpers) with your own code, and update the README.
+
+The two package templates ship the same example helpers in each language: `retry` with exponential backoff, and types for the `{success, data, error}` envelope.
 
 ## CI
 
@@ -33,6 +36,8 @@ Each template has its own workflow in [.github/workflows/](.github/workflows/). 
 | Workflow | Runs |
 |---|---|
 | `template-service-ci.yml` | Rust service: rustfmt, clippy, tests with Postgres, image build |
+| `rust-template-package-ci.yml` | Rust crate: rustfmt, clippy and tests with all features and none, docs, build on Rust 1.85 |
+| `rust-template-package-release.yml` | Checks a `rust-template-package-v<version>` tag matches Cargo.toml and passes every check |
 | `nodejs-template-service-ci.yml` | Node.js service: lint, tests with Postgres, image build |
 | `nodejs-template-package-ci.yml` | Package: lint, tests on Node 22 and 24, build, packaging checks |
 | `nodejs-template-package-release.yml` | Publishes the package when a `template-package-v<version>` tag is pushed |
