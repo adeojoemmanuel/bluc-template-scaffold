@@ -1,0 +1,15 @@
+# Build output
+bin/
+coverage.out
+*.test
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp

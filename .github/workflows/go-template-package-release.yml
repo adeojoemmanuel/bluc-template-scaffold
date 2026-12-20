@@ -1,0 +1,40 @@
+name: go/template-package release
+
+# Runs when a tag go/template-package/v<version> is pushed. Go fetches the
+# module straight from the tag, so there is nothing to publish: this checks
+# that CHANGELOG.md has the version and that every check passes at that commit.
+
+on:
+  push:
+    tags:
+      - go/template-package/v*
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: go/template-package
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/template-package/go.mod
+          cache: false
+      - name: Check CHANGELOG.md has this version
+        run: |
+          version="${GITHUB_REF_NAME#go/template-package/v}"
+          if ! grep -q "^## \[${version}\]" CHANGELOG.md; then
+            echo "CHANGELOG.md has no entry for ${version}" >&2
+            exit 1
+          fi
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.16.0
+          working-directory: go/template-package
