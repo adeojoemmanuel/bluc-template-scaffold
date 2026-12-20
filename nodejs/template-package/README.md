@@ -56,7 +56,7 @@ To try the package in a service before publishing, run `npm pack` here and `npm 
 ## Release
 
 1. Update [CHANGELOG.md](CHANGELOG.md) and bump the version: `npm version patch|minor|major --no-git-tag-version`. Removing or changing anything exported from `src/index.ts` is a major change.
-2. Merge to `main`, then push a tag named `template-package-v<version>`, e.g. `git tag template-package-v0.1.1 && git push origin template-package-v0.1.1`.
+2. Merge to `main`, then push a tag named `nodejs-template-package-v<version>`, e.g. `git tag nodejs-template-package-v0.1.1 && git push origin nodejs-template-package-v0.1.1`.
 3. The [release workflow](../../.github/workflows/nodejs-template-package-release.yml) checks that the tag matches `package.json`, runs every check, and publishes with the `NPM_TOKEN` repository secret.
 
 `publishConfig.access` is `restricted`, so a scoped package stays private on npm. To publish to GitHub Packages or a private registry instead, add `"registry": "<url>"` to `publishConfig` and change `registry-url` in the release workflow.

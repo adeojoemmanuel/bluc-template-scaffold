@@ -1,4 +1,4 @@
-name: template-service CI
+name: rust/template-service CI
 
 # Lint, test and image build (not pushed) on every push and pull request.
 
@@ -6,11 +6,11 @@ on:
   push:
     paths:
       - rust/template-service/**
-      - .github/workflows/template-service-ci.yml
+      - .github/workflows/rust-template-service-ci.yml
   pull_request:
     paths:
       - rust/template-service/**
-      - .github/workflows/template-service-ci.yml
+      - .github/workflows/rust-template-service-ci.yml
 
 env:
   CARGO_TERM_COLOR: always
