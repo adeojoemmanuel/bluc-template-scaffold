@@ -1,0 +1,53 @@
+[package]
+name = "template-service"
+description = "template-service: Bluchain Rust service"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "UNLICENSED"
+publish = false
+
+[lib]
+name = "template_service"
+path = "src/lib.rs"
+
+[[bin]]
+name = "template-service"
+path = "src/main.rs"
+
+[features]
+default = []
+# TLS/SASL for managed Kafka (staging/production). Builds OpenSSL from source.
+kafka-tls = ["rdkafka/ssl-vendored"]
+
+[dependencies]
+tokio = { version = "1.43", features = ["full"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+axum = { version = "0.8", features = ["macros"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["trace", "cors", "request-id", "catch-panic", "timeout", "util"] }
+futures = "0.3"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+anyhow = "1.0"
+async-trait = "0.1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+metrics = "0.25"
+metrics-exporter-prometheus = { version = "0.19", default-features = false }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "uuid", "chrono", "json", "migrate", "macros", "postgres"] }
+rdkafka = { version = "0.40", features = ["tokio"] }
+uuid = { version = "1.13", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+dotenvy = "0.15"
+utoipa = { version = "6.0", features = ["macros", "chrono", "uuid"] }
+utoipa-swagger-ui = { version = "10.0.2", features = ["axum"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
