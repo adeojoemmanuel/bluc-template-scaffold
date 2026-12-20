@@ -1,0 +1,78 @@
+name: nodejs/template-service CI
+
+# Lint, test (with Postgres) and image build (not pushed) for the NestJS service template.
+
+on:
+  push:
+    paths:
+      - nodejs/template-service/**
+      - .github/workflows/nodejs-template-service-ci.yml
+  pull_request:
+    paths:
+      - nodejs/template-service/**
+      - .github/workflows/nodejs-template-service-ci.yml
+
+env:
+  # Older npm versions ignore package.json allowScripts; this turns off install telemetry.
+  SCARF_ANALYTICS: "false"
+
+defaults:
+  run:
+    working-directory: nodejs/template-service
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: nodejs/template-service/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: bluchain
+          POSTGRES_PASSWORD: bluchain
+          POSTGRES_DB: bluchain
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bluchain"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://bluchain:bluchain@localhost:5432/bluchain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: nodejs/template-service/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  image:
+    name: Image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: nodejs/template-service
+          tags: bluchain-template-service-node:${{ github.sha }}
+          push: false
+          cache-from: type=gha,scope=nodejs-template-service
+          cache-to: type=gha,mode=max,scope=nodejs-template-service

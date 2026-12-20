@@ -1,0 +1,64 @@
+# Local development: Postgres, Redpanda and the service.
+#
+#   make infra                                  # just Postgres + Redpanda
+#   docker compose up --build template-service  # everything
+name: template-service
+
+services:
+  template-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: bluchain-template-service:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://bluchain:bluchain@postgres:5432/bluchain
+      DATABASE_SCHEMA: template_service
+      SERVICE_API_KEY: ${TEMPLATE_SERVICE_API_KEY:-local-dev-key}
+      KAFKA_BROKERS: redpanda:9092
+      LOG_LEVEL: debug
+    ports:
+      - "8100:8080"
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: bluchain
+      POSTGRES_PASSWORD: bluchain
+      POSTGRES_DB: bluchain
+    ports:
+      # Host port; set POSTGRES_PORT if 5432 is taken locally.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bluchain -d bluchain"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Kafka-compatible broker (Redpanda runs in our clusters too).
+  # In-network: redpanda:9092. From the host: localhost:19092.
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "${REDPANDA_PORT:-19092}:19092"
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

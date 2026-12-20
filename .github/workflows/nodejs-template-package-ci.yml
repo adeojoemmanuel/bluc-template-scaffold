@@ -1,0 +1,37 @@
+name: nodejs/template-package CI
+
+# Lint, test on every supported Node version, build, and check the packed tarball.
+
+on:
+  push:
+    paths:
+      - nodejs/template-package/**
+      - .github/workflows/nodejs-template-package-ci.yml
+  pull_request:
+    paths:
+      - nodejs/template-package/**
+      - .github/workflows/nodejs-template-package-ci.yml
+
+defaults:
+  run:
+    working-directory: nodejs/template-package
+
+jobs:
+  check:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: nodejs/template-package/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:package

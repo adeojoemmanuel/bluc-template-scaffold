@@ -1,0 +1,24 @@
+// Prisma schema for template-service.
+// The client is generated into src/generated/prisma (not committed): run
+// `npm run prisma:generate` after changing this file. Tables live in this
+// service's own Postgres schema (DATABASE_SCHEMA, default template_service).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Item {
+  id          String   @id @db.Uuid
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt(sort: Desc)], map: "items_created_at_idx")
+  @@map("items")
+}
